@@ -32,7 +32,7 @@ export const AuthorPage = () => {
 
     return (
         <>
-            <button onClick={() => setModal(<AuthorForm formOperation="ins" />, "md")}>New Book</button>
+            <button onClick={() => setModal(<AuthorForm formOperation="ins" />, "md")}>New Author</button>
             <Table
                 data={tableData}
                 tableColumns={AUTHOR_COLUMNS}

@@ -116,8 +116,24 @@ export const BookForm = ({ formOperation, initialFormData }: BookFormProps) => {
                 <input id="archiveId" type="text" value={formData.archiveId || ""} disabled />
 
                 <label htmlFor="title">Title: </label>
-                <input id="title" type="text" placeholder="name" value={formData.title || ""}
-                    onChange={(e) => setData((prev) => ({ ...prev, name: e.target.value }))}
+                <input id="title" type="text" placeholder="title" value={formData.title || ""}
+                    onChange={(e) => setData((prev) => ({ ...prev, title: e.target.value }))}
+                />
+                <label htmlFor="summary">Summary: </label>
+                <input id="summary" type="textarea" placeholder="summary" value={formData.summary || ""}
+                    onChange={(e) => setData((prev) => ({ ...prev, summary: e.target.value }))}
+                />
+
+                <label htmlFor="words">Words: </label>
+                <input id="words" type="number" placeholder="words" value={formData.words || ""}
+                    onChange={(e) => {
+                        const value = Number(e.target.value) >= 0 ? Number(e.target.value) : 0;
+                        setData((prev) => ({
+                            ...prev,
+                            words: value
+                        }))
+                        return;
+                    }}
                 />
 
                 <label>Urls: </label>
@@ -134,18 +150,13 @@ export const BookForm = ({ formOperation, initialFormData }: BookFormProps) => {
 
                 <div>
                     <ul>
-                        {
-                            urls.map((url, index) => (
-                                <li key={index}>{url.id}-{url.name}-{url.content}
-                                    <button type="button" onClick={() => handleRemoveUrl(index)}>
-                                        x
-                                    </button>
-                                </li>
-                            ))
-                        }
+                        {urls.map((url, index) => (
+                            <li key={index}>{url.id}-{url.name}-{url.content}
+                                <button type="button" onClick={() => handleRemoveUrl(index)}> x </button>
+                            </li>
+                        ))}
                     </ul>
                 </div>
-
 
                 <button type="submit">Enviar</button>
             </form>
