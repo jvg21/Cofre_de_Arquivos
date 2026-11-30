@@ -30,14 +30,15 @@ export const BOOK_COLUMNS: TableColumn<BookEntity>[] = [
         render: (value) => {
             if (!Array.isArray(value)) return "-"
             return (
-                <ul>{
-                    (value as UrlEntity[]).map((ulr) =>
-                        <li>
-                            <a href={ulr.content} target="_blank">
-                                {ulr.name ?? ulr.content.slice(0, 15)}
-                            </a>
-                        </li>)
-                }
+                <ul>
+                    {
+                        (value as UrlEntity[]).map((ulr) =>
+                            <li>
+                                <a href={ulr.content} target="_blank">
+                                    {ulr.name ?? ulr.content.slice(0, 15)}
+                                </a>
+                            </li>)
+                    }
                 </ul>
             )
         }

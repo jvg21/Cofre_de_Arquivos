@@ -5,6 +5,7 @@ import { Table, type TableActions } from "../../UI/Components/Table/Table";
 import { BOOK_COLUMNS } from "./book.columns";
 import { BookForm } from "./book.form";
 import { useModal } from "../../Data/Context/modal.context";
+import { BookImport } from "./book.import.modal";
 
 export const BookPage = () => {
     const { setModal, isOpen } = useModal();
@@ -30,6 +31,7 @@ export const BookPage = () => {
     return (
         <>
             <button onClick={() => setModal(<BookForm formOperation="ins" />, "md")}>New Book</button>
+            <button onClick={() => setModal(<BookImport/>, "md")}>Import Books</button>
             <Table
                 data={tableData}
                 tableColumns={BOOK_COLUMNS}
