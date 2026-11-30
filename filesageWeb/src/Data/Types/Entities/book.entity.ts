@@ -75,7 +75,7 @@ export type BookEntity = {
     rating?: number,
     words?: number,
     totalChapters?: number,
-    currentChapters?: number,
+    currentChapter?: number,
     readingStatus?: number,
     writingStatus?: number,
     published: string,

@@ -11,7 +11,7 @@ export const AUTHOR_COLUMNS: TableColumn<AuthorEntity>[] = [
             if (!Array.isArray(value)) return "-"
             return (
                 <ul>{
-                    value.map((ulr: UrlEntity) =>
+                    (value as UrlEntity[]).map((ulr) =>
                         <li>
                             <a href={ulr.content} target="_blank">
                                 {ulr.name ?? ulr.content.slice(0, 15)}

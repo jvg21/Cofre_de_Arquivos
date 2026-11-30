@@ -6,6 +6,7 @@ import { BookDatastore } from "../../Data/Api/book.datastore";
 import { useModal } from "../../Data/Context/modal.context";
 import type { UrlEntity } from "../../Data/Types/Entities/url.entity";
 import type { BookEntity, BookPatchRequest, BookPostRequest } from "../../Data/Types/Entities/book.entity";
+import type { RequestReturn } from "../../Data/Types/RequestReturn";
 
 interface BookFormProps {
     formOperation: FormOperation,
@@ -50,16 +51,14 @@ export const BookForm = ({ formOperation, initialFormData }: BookFormProps) => {
             readingStatus: formData.readingStatus || 0,
             writingStatus: formData.writingStatus,
             words: formData.words,
-            currentChapter: formData.currentChapters,
+            currentChapter: formData.currentChapter,
             published: formData.published,
             rating: formData.rating,
             totalChapters: formData.totalChapters,
             urls: urlInput,
             tagsLink: []
         }
-        const request = await bookDatastore.postBook([requestBody]);
-        showNotification(request.message, request.error ? 'failure' : 'success')
-        return;
+        return await bookDatastore.postBook([requestBody]);
     }
 
     async function handleUpdate() {
@@ -74,6 +73,16 @@ export const BookForm = ({ formOperation, initialFormData }: BookFormProps) => {
         const requestBody: BookPatchRequest = {
             id: formData.archiveId,
             title: formData.title,
+            summary: formData.summary,
+            notes: formData.notes,
+            lastUpdate: formData.lastUpdate,
+            readingStatus: formData.readingStatus,
+            writingStatus: formData.writingStatus,
+            words: formData.words,
+            currentChapter: formData.currentChapter,
+            totalChapters: formData.totalChapters,
+            published: formData.published,
+            rating: formData.rating,
             urlsInsert,
             urlsRemove: urlsRemove.map((url) => url.id).filter((id): id is number => id !== undefined),
             tagsLink: [],
@@ -81,31 +90,37 @@ export const BookForm = ({ formOperation, initialFormData }: BookFormProps) => {
             isActive: formData.isActive
         }
 
-        const request = await bookDatastore.patchBook([requestBody]);
-        showNotification(request.message, request.error ? 'failure' : 'success')
-        return;
+        return await bookDatastore.patchBook([requestBody]);
     }
 
-    async function handleDelete() { }
+    // async function handleDelete() { }
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        var request: RequestReturn | undefined;
         switch (formOperation) {
             case "ins":
-                await handleInsert()
+                request = await handleInsert()
                 break;
 
             case "upd":
-                await handleUpdate()
+                request = await handleUpdate()
                 break;
 
-            case "del":
-                await handleDelete()
-                break;
+            // case "del":
+            //     request = await handleDelete()
+            //     break;
 
         }
-        setData(reset());
-        closeModal();
+        if (request) {
+            showNotification(request.message, request.error ? 'failure' : 'success')
+            if (!request?.error) {
+                setData(reset());
+                closeModal();
+            }
+        } else {
+            showNotification("Unknown Error", 'failure')
+        }
     }
 
     return (
@@ -128,14 +143,75 @@ export const BookForm = ({ formOperation, initialFormData }: BookFormProps) => {
                 <input id="words" type="number" placeholder="words" value={formData.words || ""}
                     onChange={(e) => {
                         const value = Number(e.target.value) >= 0 ? Number(e.target.value) : 0;
-                        setData((prev) => ({
-                            ...prev,
-                            words: value
-                        }))
-                        return;
+                        setData((prev) => ({ ...prev, words: value }))
                     }}
                 />
 
+                <label htmlFor="current">Chapters  </label>
+                <div className={formStyle.inputRow}>
+
+                    <label htmlFor="current">Current:</label>
+                    <input id="current" type="number" placeholder="current chapter" value={formData.currentChapter || ""}
+                        onChange={(e) => {
+                            const value = Number(e.target.value) >= 0 ? Number(e.target.value) : 0;
+                            setData((prev) => ({ ...prev, currentChapter: value }))
+                        }}
+                    />
+                    <label htmlFor="totalChapters">Total</label>
+                    <input id="totalChapters" type="number" placeholder="total chapters" value={formData.totalChapters || ""}
+                        onChange={(e) => {
+                            const value = Number(e.target.value) >= 0 ? Number(e.target.value) : 0;
+                            setData((prev) => ({ ...prev, totalChapters: value }))
+                        }}
+                    />
+                </div>
+
+                <label htmlFor="rating">Rating: </label>
+                <input id="rating" type="number" placeholder="rating" value={formData.rating || ""}
+                    onChange={(e) => {
+                        const value = Number(e.target.value) >= 10 ? 10 :
+                            Number(e.target.value) <= 0 ? 0 : Number(e.target.value);
+
+                        setData((prev) => ({ ...prev, rating: value }))
+                    }}
+                />
+
+                <label htmlFor="rating">Reading Status: </label>
+                <input id="readingStatus" type="number" placeholder="reading status" value={formData.readingStatus || ""}
+                    onChange={(e) => {
+                        const value = Number(e.target.value) >= 7 ? 7 :
+                            Number(e.target.value) <= 0 ? 0 : Number(e.target.value);
+
+                        setData((prev) => ({ ...prev, readingStatus: value }))
+                    }}
+                />
+                <label htmlFor="rating">Writing Status: </label>
+                <input id="writingStatus" type="number" placeholder="writing status" value={formData.writingStatus || ""}
+                    onChange={(e) => {
+                        const value = Number(e.target.value) >= 3 ? 3 :
+                            Number(e.target.value) <= 0 ? 0 : Number(e.target.value);
+
+                        setData((prev) => ({ ...prev, writingStatus: value }))
+                    }}
+                />
+
+
+
+                <div className={formStyle.inputRow}>
+                    <label htmlFor="published">Published: </label>
+                    <input type="date" id="published" value={formData.published}
+                        onChange={(e) => {
+                            setData((prev) => ({ ...prev, published: e.target.value }))
+                        }}
+                    />
+
+                    <label htmlFor="lastUpdate">Last Update: </label>
+                    <input type="date" id="lastUpdate" value={formData.lastUpdate}
+                        onChange={(e) => {
+                            setData((prev) => ({ ...prev, lastUpdate: e.target.value }))
+                        }}
+                    />
+                </div>
                 <label>Urls: </label>
                 <div className={formStyle.inputRow}>
                     <input id="urlname" type="text" placeholder="name" value={urlInput.name || ""}

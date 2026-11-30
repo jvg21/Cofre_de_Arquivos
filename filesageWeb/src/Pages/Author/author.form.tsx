@@ -6,6 +6,7 @@ import { useNotification } from "../../Data/Context/notification.context";
 import { AuthorDatastore } from "../../Data/Api/author.datastore";
 import { useModal } from "../../Data/Context/modal.context";
 import type { UrlEntity } from "../../Data/Types/Entities/url.entity";
+import type { RequestReturn } from "../../Data/Types/RequestReturn";
 
 interface AuthorFormProps {
     formOperation: FormOperation,
@@ -46,9 +47,7 @@ export const AuthorForm = ({ formOperation, initialFormData }: AuthorFormProps) 
             urls: urls,
             tagsLink: []
         }
-        const request = await authorDatastore.postAuthor([requestBody]);
-        showNotification(request.message, request.error ? 'failure' : 'success')
-        return;
+        return await authorDatastore.postAuthor([requestBody]);;
     }
 
     async function handleUpdate() {
@@ -70,33 +69,37 @@ export const AuthorForm = ({ formOperation, initialFormData }: AuthorFormProps) 
             tagsUnlink: [],
             isActive: formData.isActive
         }
-
-        const request = await authorDatastore.patchAuthor([requestBody]);
-        showNotification(request.message, request.error ? 'failure' : 'success')
-        return;
+        return await authorDatastore.patchAuthor([requestBody]);
     }
 
-    async function handleDelete() { }
+    // async function handleDelete() { }
 
     async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        var request: RequestReturn | undefined;
         switch (formOperation) {
             case "ins":
-                await handleInsert()
+                request = await handleInsert()
                 break;
 
             case "upd":
-                await handleUpdate()
+                request = await handleUpdate()
                 break;
 
-            case "del":
-                await handleDelete()
-                break;
+            // case "del":
+            //     request = await handleDelete()
+            //     break;
 
         }
-        setData(reset());
-
-        closeModal();
+        if (request) {
+            showNotification(request.message, request.error ? 'failure' : 'success')
+            if (!request?.error) {
+                setData(reset());
+                closeModal();
+            }
+        } else {
+            showNotification("Unknown Error", 'failure')
+        }
     }
 
     return (
