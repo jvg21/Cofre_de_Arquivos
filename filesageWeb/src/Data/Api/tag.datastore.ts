@@ -13,10 +13,10 @@ export class TagDatastore extends Datastore {
         return this.getRequest(this.urlSufix + `/${id}`);
     }
 
-    public async postTag(body: TagEntity) {
+    public async postTag(body: Partial<TagEntity>[]) {
         return this.postRequest(this.urlSufix, body);
     }
-    public async patchTag(body: TagEntity) {
+    public async patchTag(body: TagEntity[]) {
         return this.postRequest(this.urlSufix, body, 'PATCH');
     }
 }
