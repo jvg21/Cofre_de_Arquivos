@@ -46,7 +46,8 @@ export const AuthorForm = ({ formOperation, initialFormData }: AuthorFormProps) 
         }
     });
 
-    // const { fields, append, remove } = useFieldArray({ control, name: "urls", keyName: "fieldKey" });
+    const { fields, append, remove } = useFieldArray({ control, name: "urls", keyName: "fieldKey" });
+
     useEffect(() => {
         reset();
     }, [initialFormData, formOperation, reset]);
@@ -73,9 +74,9 @@ export const AuthorForm = ({ formOperation, initialFormData }: AuthorFormProps) 
     async function handleInsert(data: FormAuthorSchema) {
         const requestBody: AuthorPostRequest = {
             name: data.name,
-            tagsLink: []
+            urls: data.urls?.map(({ name, content }) => ({ name, content })),
+            tagsLink: [],
         };
-
         return await authorDatastore.postAuthor([requestBody]);
     }
 
@@ -134,6 +135,30 @@ export const AuthorForm = ({ formOperation, initialFormData }: AuthorFormProps) 
                 <label>Name: </label>
                 <input type="text" placeholder="name" {...register("name")} />
                 {errors.name && <span>{errors.name.message}</span>}
+
+                <label>Urls: </label>
+                <button type="button" onClick={() => append({ name: "", content: "" })}>
+                    + Adicionar URL
+                </button>
+
+                {fields.map((field, index) => (
+                    <div key={field.fieldKey} className={formStyle.inputRow}>
+                        <input
+                            type="text"
+                            placeholder="name"
+                            {...register(`urls.${index}.name`)}
+                        />
+                        <input
+                            type="text"
+                            placeholder="content"
+                            {...register(`urls.${index}.content`)}
+                        />
+                        <button type="button" onClick={() => remove(index)}>x</button>
+                        {errors.urls?.[index]?.content && (
+                            <span>{errors.urls[index]?.content?.message}</span>
+                        )}
+                    </div>
+                ))}
 
                 {isUpdate && (
                     <>
